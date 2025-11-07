@@ -44,7 +44,7 @@ func main() {
 			return
 		}
 
-		text := strings.Join(data.Logs, "\n")
+		text := fmt.Sprintf("# %s \n%s", data.ServiceName, strings.Join(data.Logs, "\n"))
 		if utf8.RuneCountInString(text) > MSG_MAX_LENGTH {
 			text = text[:MSG_MAX_LENGTH] + "..."
 		}

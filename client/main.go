@@ -2,9 +2,13 @@ package main
 
 import (
 	"bufio"
+	"slices"
+	"strings"
+
 	"bytes"
 	"context"
 	"encoding/json"
+
 	"fmt"
 	"log"
 	"net/http"
@@ -61,9 +65,17 @@ func checkContainerLogs() {
 	}
 
 	url := fmt.Sprintf("%s/logs", os.Getenv("API_URL"))
+	ignoredContainers := os.Getenv("IGNORE_CONTAINERS")
+	ignoredNames := strings.Split(ignoredContainers, ",")
 
 	for _, val := range listResult.Items {
 		for _, name := range val.Names {
+			name = strings.TrimPrefix(name, "/")
+
+			if slices.Contains(ignoredNames, name) {
+				continue
+			}
+
 			reader, err := cli.ContainerLogs(ctx, name, options)
 			if err != nil {
 				log.Fatal(err)
@@ -100,8 +112,6 @@ func checkContainerLogs() {
 				continue
 			}
 
-
-			
 			log.Println(name, resp.StatusCode)
 		}
 	}
